@@ -1,0 +1,101 @@
+{
+  "name": "Home & Harbor · Kindle Scribe",
+  "canvas": {
+    "w": 1860,
+    "h": 2480,
+    "theme": "light",
+    "style": "standard",
+    "font": "",
+    "bg": ""
+  },
+  "element": {
+    "kind": "code",
+    "x": 0,
+    "y": 0,
+    "w": 1860,
+    "h": 2480,
+    "autolibs": true,
+    "html": "layout.html",
+    "css": "styles.css",
+    "js": "dashboard.js",
+    "sources": [
+      {
+        "headers": {},
+        "key": "ha_service",
+        "name": "house",
+        "options": {
+          "domain": "alarm_control_panel,cover,climate,weather",
+          "scope": "states"
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "ha_service",
+        "name": "lights",
+        "options": {
+          "domain": "light",
+          "scope": "states"
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "ha_service",
+        "name": "media",
+        "options": {
+          "domain": "media_player",
+          "scope": "states"
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "ha_service",
+        "name": "vinyl",
+        "options": {
+          "entity_id": "sensor.groovenet_now_playing_pi_cam_groovenet_now_playing_pi_cam",
+          "scope": "entity"
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "ha_entities",
+        "name": "details",
+        "options": {
+          "entities": [
+            "binary_sensor.lounge_vinyl_audio_activity",
+            "binary_sensor.security_devices_offline",
+            "binary_sensor.house_device_health_issue",
+            "sensor.heating_supply_temp",
+            "switch.vinyl_live_lounge_live_stream",
+            "switch.vinyl_live_aswitch_live_stream",
+            "switch.lounge_vinyl_recording"
+          ]
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "ha_service",
+        "name": "health",
+        "options": {
+          "entity_id": "binary_sensor.house_device_health_issue",
+          "scope": "entity"
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "rest_service",
+        "name": "vessels",
+        "options": {
+          "headers": "{\"Accept\":\"application/json\",\"User-Agent\":\"HomeAndHarbor/1.0 (+https://docs.tesserae.ink/)\"}",
+          "url": "https://ais.openwaters.io/v1/vessels?bbox=47.645%2C-122.451%2C47.708%2C-122.350&kind=vessel&max_age=30m"
+        },
+        "url": ""
+      }
+    ]
+  }
+}

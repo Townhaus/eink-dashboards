@@ -1,0 +1,9 @@
+# Local device backups, including any checksum files in backup directories.
+/local-backups/
+/x4-backup-*/
+/xteink-x4-*-full-flash.bin
+
+# Local workspace configuration and caches.
+/.codex/
+.DS_Store
+__pycache__/

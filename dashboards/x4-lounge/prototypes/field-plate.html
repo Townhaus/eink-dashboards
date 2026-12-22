@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lounge dashboard · Natural-history plate</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e8e3; color: #171717; font: 16px system-ui, sans-serif; }
+  .workbench { width: min(100% - 24px, 480px); margin: 24px auto; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .toolbar label { font-size: .875rem; }
+  select { font: inherit; margin-left: 6px; color: inherit; background: #fff; border: 1px solid #858585; border-radius: 4px; padding: 5px; }
+  .panel { aspect-ratio: 3 / 5; container-type: inline-size; background: #fff; color: #000; }
+  .plate { height: 100%; padding: 7cqw 8cqw 6cqw; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 3.3cqw; font: 3.7cqw/1.26 'Courier New', monospace; }
+  h1, h2, p, figure, dl, dd { margin: 0; }
+  .engraving { position: relative; border: max(1px, .31cqw) solid #000; }
+  .engraving canvas { display: block; width: 100%; height: auto; }
+  .cover { position: absolute; inset: 5.5% 4.5% 12.5%; display: grid; place-items: center; background: #fff; border: max(1px, .25cqw) solid #000; }
+  .cover[hidden], .art-caption[hidden] { display: none; }
+  .cover img { display: block; width: auto; height: 91%; max-width: 95%; object-fit: contain; outline: max(1px, .25cqw) solid #000; filter: grayscale(1) contrast(1.25); }
+  .art-caption { position: absolute; bottom: 3.25%; left: 8%; right: 8%; text-align: center; font-size: 2.5cqw; letter-spacing: .3cqw; text-transform: uppercase; }
+  .plate-title { text-align: center; }
+  .plate-title h1 { font: italic 7.2cqw/1 Georgia, 'Times New Roman', serif; }
+  .plate-title p { margin-top: 1.6cqw; font-size: 3.1cqw; letter-spacing: .55cqw; text-transform: uppercase; }
+  .records { display: grid; align-content: center; gap: 3.5cqw; min-height: 0; }
+  .records h2 { font-size: 3.15cqw; text-transform: uppercase; letter-spacing: .47cqw; }
+  .measurements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75cqw 5cqw; }
+  .measurements div { display: flex; gap: 1cqw; justify-content: space-between; align-items: baseline; border-bottom: max(1px, .24cqw) dotted #000; padding-bottom: .65cqw; }
+  .measurements dt { font-size: 3.65cqw; }
+  .measurements dd { font-weight: bold; white-space: nowrap; }
+  .measurements dd:has(.state) { font-size: 3.35cqw; }
+  .listening { border-top: max(1px, .26cqw) solid #000; padding-top: 2.5cqw; }
+  .listening-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1cqw; margin-bottom: 1cqw; }
+  #media-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; font: italic 5.3cqw/1.04 Georgia, 'Times New Roman', serif; }
+  #media-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: .85cqw; font-size: 3.6cqw; }
+  #media-detail:empty { display: none; }
+  #recording { font-size: 3.2cqw; font-weight: bold; }
+  footer { display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; font-size: 3cqw; white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="workbench">
+  <div class="toolbar">
+    <strong>Natural-history plate · 480 × 800</strong>
+    <label>Sample state
+      <select id="sample">
+        <option value="vinyl">Vinyl playing</option>
+        <option value="cover">Media with cover art</option>
+        <option value="recording">Recording</option>
+        <option value="idle">Idle</option>
+        <option value="long">Long title</option>
+      </select>
+    </label>
+  </div>
+  <div class="panel">
+    <article class="plate">
+      <figure class="engraving">
+        <canvas id="engraving" width="400" height="330" role="img" aria-label="Ink line drawing of a turntable, with labeled record and tonearm"></canvas>
+        <div class="cover" id="cover" hidden><img id="cover-image" alt=""></div>
+        <figcaption class="art-caption" id="art-caption" hidden>Cover artwork</figcaption>
+      </figure>
+      <header class="plate-title">
+        <h1>The Lounge</h1>
+        <p>Conditions &amp; listening</p>
+      </header>
+      <div class="records">
+        <dl class="measurements" aria-label="Room conditions and lighting">
+          <div><dt>Outside</dt><dd><span id="outside"></span><span id="outside-unit"></span></dd></div>
+          <div><dt>Inside</dt><dd><span id="inside"></span><span id="inside-unit"></span></dd></div>
+          <div><dt>Ceiling</dt><dd><span class="state" id="ceiling"></span></dd></div>
+          <div><dt>Desk</dt><dd><span class="state" id="desk"></span></dd></div>
+        </dl>
+        <section class="listening">
+          <div class="listening-head"><h2>Now playing</h2><span id="recording" hidden>● Recording</span></div>
+          <p id="media-title"></p>
+          <p id="media-detail"></p>
+        </section>
+      </div>
+      <footer><span id="date"></span><span id="updated"></span></footer>
+    </article>
+  </div>
+</main>
+<script>
+function drawEngraving(canvas) {
+  const ink = canvas.getContext('2d');
+  const line = (x1, y1, x2, y2) => {
+    ink.beginPath(); ink.moveTo(x1, y1); ink.lineTo(x2, y2); ink.stroke();
+  };
+  const circle = (x, y, radius) => {
+    ink.beginPath(); ink.arc(x, y, radius, 0, 2 * Math.PI); ink.stroke();
+  };
+  ink.strokeStyle = ink.fillStyle = '#000';
+  ink.lineWidth = 0.8;
+  ink.strokeRect(18, 18, 364, 270);
+  for (let x = 38; x < 377; x += 20) {
+    line(x, 18, x, (x - 38) % 40 === 0 ? 26 : 22);
+    line(x, 288, x, (x - 38) % 40 === 0 ? 280 : 284);
+  }
+  for (let y = 38; y < 284; y += 20) {
+    line(18, y, (y - 38) % 40 === 0 ? 26 : 22, y);
+    line(382, y, (y - 38) % 40 === 0 ? 374 : 378, y);
+  }
+  ink.setLineDash([2, 5]);
+  circle(195, 151, 120);
+  line(32, 154, 366, 154);
+  line(195, 34, 195, 272);
+  ink.setLineDash([]);
+
+  ink.lineWidth = 1.25;
+  ink.fillStyle = '#fff';
+  ink.fillRect(59, 62, 280, 181);
+  ink.strokeRect(59, 62, 280, 181);
+  ink.lineWidth = 0.85;
+  ink.strokeRect(64, 67, 270, 171);
+  for (let x = 69; x < 330; x += 4) line(x, 237, x + 4, 233);
+  for (let y = 72; y < 232; y += 5) line(64, y + 3, 68, y);
+  ink.fillStyle = '#fff';
+  ink.beginPath(); ink.arc(162, 150, 74, 0, 2 * Math.PI); ink.fill();
+  ink.lineWidth = 1.8;
+  circle(162, 150, 74);
+  ink.lineWidth = 0.72;
+  for (let radius = 30; radius <= 71; radius += 2.7) circle(162, 150, radius);
+  ink.lineWidth = 1.1;
+  circle(162, 150, 25);
+  circle(162, 150, 20);
+  ink.fillStyle = '#000';
+  ink.beginPath(); ink.arc(162, 150, 2.4, 0, 2 * Math.PI); ink.fill();
+
+  circle(296, 88, 14);
+  circle(296, 88, 9);
+  ink.lineWidth = 4.5;
+  ink.lineCap = 'round';
+  ink.beginPath();
+  ink.moveTo(296, 88); ink.lineTo(296, 167);
+  ink.quadraticCurveTo(296, 183, 281, 194); ink.lineTo(228, 221);
+  ink.stroke();
+  ink.lineWidth = 1;
+  ink.lineCap = 'butt';
+  ink.strokeRect(74, 207, 20, 18);
+  circle(84, 216, 3);
+  ink.strokeRect(293, 214, 24, 10);
+
+  line(51, 110, 99, 110);
+  line(309, 109, 349, 109);
+  line(303, 109, 309, 109);
+  ink.font = 'bold 13px Courier New, monospace';
+  ink.fillText('a', 40, 114);
+  ink.fillText('b', 354, 113);
+  line(170, 266, 220, 266);
+  for (const x of [170, 195, 220]) line(x, 263, x, 269);
+  ink.font = '12px Courier New, monospace';
+  ink.fillText('a. Record', 32, 313);
+  ink.fillText('b. Tonearm', 280, 313);
+}
+drawEngraving(document.getElementById('engraving'));
+
+function sampleCover() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const ink = canvas.getContext('2d');
+  ink.fillStyle = '#000';
+  ink.fillRect(0, 0, 256, 256);
+  ink.fillStyle = '#fff';
+  ink.font = 'italic 30px Georgia';
+  ink.fillText('After Hours', 24, 49);
+  ink.strokeStyle = '#fff';
+  for (let radius = 12; radius <= 64; radius += 6) {
+    ink.beginPath();
+    ink.arc(128, 136, radius, 0, 2 * Math.PI);
+    ink.stroke();
+  }
+  ink.font = '13px Courier New';
+  ink.fillText('THE NIGHT SESSION', 24, 228);
+  return canvas.toDataURL('image/png');
+}
+
+function coverUrl(attributes, origin) {
+  for (const value of [attributes?.entity_picture, attributes?.media_image_url, attributes?.entity_picture_local]) {
+    if (typeof value !== 'string' || !value.trim()) continue;
+    try {
+      const url = origin ? new URL(value, origin) : new URL(value);
+      if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+    } catch {
+      // Relative Home Assistant paths need a configured origin.
+    }
+  }
+  return '';
+}
+
+function showCover(url, title) {
+  const art = document.getElementById('cover-image');
+  const engraving = document.getElementById('engraving');
+  const cover = document.getElementById('cover');
+  const caption = document.getElementById('art-caption');
+  const setVisible = (visible) => {
+    cover.hidden = caption.hidden = !visible;
+    engraving.style.visibility = visible ? 'hidden' : '';
+  };
+  setVisible(false);
+  art.onload = art.onerror = null;
+  if (!url) {
+    art.removeAttribute('src');
+    return;
+  }
+  art.alt = 'Cover art for ' + title;
+  art.onload = () => setVisible(true);
+  art.onerror = () => setVisible(false);
+  art.src = url;
+}
+
+function renderSample(sample) {
+  const showSampleCover = sample === 'cover';
+  const isVinylPlaying = sample !== 'idle' && !showSampleCover;
+  const title = sample === 'long'
+    ? 'The Köln Concert, Part I: Live at the Cologne Opera House'
+    : 'Kind of Blue';
+  const sampleRoom = [
+    ['Lounge Ceiling', 'off'],
+    ['Lounge Desk', 'on'],
+    ['Lounge Vinyl Audio Activity', isVinylPlaying ? 'on' : 'off'],
+    ['Lounge Vinyl Recording', sample === 'recording' ? 'on' : 'off'],
+  ];
+  const ctx = { data: {
+    room: { items: sampleRoom.map(([name, status]) => ({ name, status })) },
+    media: { entities: [{
+      entity_id: 'media_player.lounge_audio',
+      state: showSampleCover ? 'playing' : 'idle',
+      attributes: showSampleCover ? { media_title: 'After Hours', media_artist: 'The Night Session' } : {},
+    }] },
+    vinyl: { entity: { attributes: { title, artist: sample === 'long' ? 'Keith Jarrett' : 'Miles Davis' } } },
+    weather: { entity: { attributes: { temperature: 53, temperature_unit: '°F' } } },
+    thermostat: { entity: { attributes: { current_temperature: 69, temperature_unit: '°F' } } },
+  } };
+  const items = ctx.data.room?.items || [];
+  const room = Object.fromEntries(items.map(item => [item.name, item]));
+  const players = Object.fromEntries((ctx.data.media?.entities || []).map(item => [item.entity_id, item]));
+  const text = (id, value) => { document.getElementById(id).textContent = value; };
+  const zone = { timeZone: 'America/Los_Angeles' };
+  const now = new Date();
+  text('date', new Intl.DateTimeFormat('en-US', {...zone, weekday:'long', month:'long', day:'numeric'}).format(now));
+  text('updated', 'Updated ' + new Intl.DateTimeFormat('en-US', {...zone, hour:'numeric', minute:'2-digit'}).format(now));
+
+  function temperature(id, value, unit = '°F') {
+    const available = typeof value === 'number' && Number.isFinite(value);
+    text(id, available ? String(Math.round(value)) : '—');
+    text(id + '-unit', available ? unit : '');
+  }
+  const weather = ctx.data.weather?.entity?.attributes || {};
+  const thermostat = ctx.data.thermostat?.entity?.attributes || {};
+  temperature('outside', weather.temperature, weather.temperature_unit);
+  temperature('inside', thermostat.current_temperature, thermostat.temperature_unit);
+
+  function light(id, name) {
+    const status = room[name]?.status;
+    text(id, status === 'on' ? 'On' : status === 'off' ? 'Off' : 'Unavailable');
+  }
+  light('ceiling', 'Lounge Ceiling');
+  light('desk', 'Lounge Desk');
+
+  const vinyl = ctx.data.vinyl?.entity?.attributes || {};
+  const audio = players['media_player.lounge_audio'];
+  const tv = players['media_player.lounge_media'];
+  const active = item => ['playing', 'paused', 'buffering', 'on'].includes(item?.state);
+  const clean = value => String(value || '').trim();
+  let headline = 'Nothing playing';
+  let detail = '';
+  let artworkAttributes;
+  if (room['Lounge Vinyl Audio Activity']?.status === 'on') {
+    headline = clean(vinyl.title) || 'Vinyl';
+    detail = [clean(vinyl.artist), clean(vinyl.album)].filter(Boolean).join(' · ') || 'Turntable';
+    artworkAttributes = vinyl;
+  } else {
+    const selected = active(audio) ? [audio, 'Lounge audio'] : active(tv) ? [tv, 'Lounge TV'] : null;
+    if (selected) {
+      const [player, label] = selected;
+      const attrs = player.attributes || {};
+      headline = clean(attrs.media_title) || clean(attrs.source) || label;
+      artworkAttributes = attrs;
+      detail = [headline !== label ? label : '', clean(attrs.media_artist),
+        player.state === 'paused' ? 'Paused' : player.state === 'buffering' ? 'Buffering' : ''].filter(Boolean).join(' · ');
+    } else if ((!audio || ['unavailable','unknown'].includes(audio.state)) && (!tv || ['unavailable','unknown'].includes(tv.state))) {
+      headline = 'Media unavailable';
+    }
+  }
+  text('media-title', headline);
+  text('media-detail', detail);
+  showCover(showSampleCover ? sampleCover() : coverUrl(artworkAttributes, ctx.options?.homeAssistantOrigin), headline);
+  document.getElementById('recording').hidden = room['Lounge Vinyl Recording']?.status !== 'on';
+}
+const samplePicker = document.getElementById('sample');
+const initialSample = new URLSearchParams(location.search).get('sample');
+if (Array.from(samplePicker.options).some(option => option.value === initialSample)) {
+  samplePicker.value = initialSample;
+}
+samplePicker.addEventListener('change', () => renderSample(samplePicker.value));
+renderSample(samplePicker.value);
+</script>
+</body>
+</html>

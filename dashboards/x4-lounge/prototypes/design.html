@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lounge dashboard · X4 design preview</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e8e3; color: #171717; font: 16px system-ui, sans-serif; }
+  .workbench { width: min(100% - 24px, 480px); margin: 24px auto; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .toolbar label { font-size: .875rem; }
+  select { font: inherit; margin-left: 6px; color: inherit; background: #fff; border: 1px solid #858585; border-radius: 4px; padding: 5px; }
+  .panel { aspect-ratio: 3 / 5; container-type: inline-size; background: #fff; color: #000; }
+  .lounge { height: 100%; padding: 7cqw; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; font: 4cqw/1.1 Arial, sans-serif; }
+  .masthead { padding-bottom: 3.5cqw; border-bottom: .8cqw solid #000; }
+  h1, h2, p { margin: 0; }
+  h1 { font: bold 12cqw/.94 Georgia, serif; letter-spacing: -.55cqw; }
+  h2 { font-size: 3.55cqw; letter-spacing: .28cqw; text-transform: uppercase; }
+  .conditions { display: grid; grid-template-columns: 1fr 1fr; padding: 5.4cqw 0 5.1cqw; border-bottom: .45cqw solid #000; }
+  .conditions > div + div { padding-left: 5cqw; border-left: .45cqw solid #000; }
+  .metric { margin-top: 1.4cqw; white-space: nowrap; }
+  .metric strong { font: 16cqw/.95 Georgia, serif; letter-spacing: -.8cqw; }
+  .metric span { margin-left: 1cqw; font-size: 4.8cqw; vertical-align: 5.3cqw; }
+  .listening { min-height: 0; padding: 3.8cqw 0; display: flex; flex-direction: column; justify-content: center; }
+  .listening-head { display: flex; align-items: center; gap: 2.5cqw; flex-wrap: wrap; margin-bottom: 2.3cqw; }
+  #recording { color: #fff; background: #000; padding: .85cqw 1.5cqw; font-weight: bold; font-size: 3.1cqw; }
+  #recording[hidden] { display: none; }
+  #media-title { max-height: 4.2em; overflow: hidden; overflow-wrap: anywhere; font: bold 8.5cqw/1.02 Georgia, serif; letter-spacing: -.25cqw; }
+  #media-detail { max-height: 2.4em; overflow: hidden; margin-top: 2cqw; font-size: 4.4cqw; line-height: 1.15; }
+  #media-detail:empty { display: none; }
+  .lights { border-top: .8cqw solid #000; padding: 3.2cqw 0 1cqw; }
+  .lights h2 { margin-bottom: .7cqw; }
+  .light { display: flex; align-items: center; justify-content: space-between; padding: 1.7cqw 0; }
+  .light + .light { border-top: .45cqw solid #000; }
+  .light strong { font-size: 3.7cqw; }
+  footer { border-top: .45cqw solid #000; padding-top: 2.5cqw; display: flex; justify-content: space-between; gap: 2cqw; font-size: 3.25cqw; }
+</style>
+</head>
+<body>
+<main class="workbench">
+  <div class="toolbar">
+    <strong>X4 preview · 480 × 800</strong>
+    <label>Sample state
+      <select id="sample">
+        <option value="vinyl">Vinyl playing</option>
+        <option value="recording">Recording</option>
+        <option value="idle">Idle</option>
+        <option value="long">Long title</option>
+      </select>
+    </label>
+  </div>
+  <div class="panel">
+<div class="lounge">
+  <header class="masthead"><h1>Lounge</h1></header>
+  <section class="conditions" aria-label="Inside and outside temperatures">
+    <div><h2>Outside</h2><p class="metric"><strong id="outside"></strong><span id="outside-unit"></span></p></div>
+    <div><h2>Inside</h2><p class="metric"><strong id="inside"></strong><span id="inside-unit"></span></p></div>
+  </section>
+  <section class="listening">
+    <div class="listening-head"><h2>Now playing</h2><span id="recording" hidden>Recording</span></div>
+    <p id="media-title"></p>
+    <p id="media-detail"></p>
+  </section>
+  <section class="lights">
+    <h2>Lights</h2>
+    <div class="light"><span>Ceiling</span><strong id="ceiling"></strong></div>
+    <div class="light"><span>Desk</span><strong id="desk"></strong></div>
+  </section>
+  <footer><span id="date"></span><span id="updated"></span></footer>
+</div>
+  </div>
+</main>
+<script>
+function renderSample(sample) {
+  const isVinylPlaying = sample !== 'idle';
+  const title = sample === 'long'
+    ? 'The Köln Concert, Part I: Live at the Cologne Opera House'
+    : 'Kind of Blue';
+  const sampleRoom = [
+    ['Lounge Ceiling', 'off'],
+    ['Lounge Desk', 'on'],
+    ['Lounge Vinyl Audio Activity', isVinylPlaying ? 'on' : 'off'],
+    ['Lounge Vinyl Recording', sample === 'recording' ? 'on' : 'off'],
+  ];
+  const ctx = { data: {
+    room: { items: sampleRoom.map(([name, status]) => ({ name, status })) },
+    media: { entities: [{ entity_id: 'media_player.lounge_audio', state: 'idle' }] },
+    vinyl: { entity: { attributes: { title, artist: sample === 'long' ? 'Keith Jarrett' : 'Miles Davis' } } },
+    weather: { entity: { attributes: { temperature: 53, temperature_unit: '°F' } } },
+    thermostat: { entity: { attributes: { current_temperature: 69, temperature_unit: '°F' } } },
+  } };
+  const items = ctx.data.room?.items || [];
+  const room = Object.fromEntries(items.map(item => [item.name, item]));
+  const players = Object.fromEntries((ctx.data.media?.entities || []).map(item => [item.entity_id, item]));
+  const text = (id, value) => { document.getElementById(id).textContent = value; };
+  const zone = { timeZone: 'America/Los_Angeles' };
+  const now = new Date();
+  text('date', new Intl.DateTimeFormat('en-US', {...zone, weekday:'long', month:'long', day:'numeric'}).format(now));
+  text('updated', 'Updated ' + new Intl.DateTimeFormat('en-US', {...zone, hour:'numeric', minute:'2-digit'}).format(now));
+
+  function temperature(id, value, unit = '°F') {
+    const available = typeof value === 'number' && Number.isFinite(value);
+    text(id, available ? String(Math.round(value)) : '—');
+    text(id + '-unit', available ? unit : '');
+  }
+  const weather = ctx.data.weather?.entity?.attributes || {};
+  const thermostat = ctx.data.thermostat?.entity?.attributes || {};
+  temperature('outside', weather.temperature, weather.temperature_unit);
+  temperature('inside', thermostat.current_temperature, thermostat.temperature_unit);
+
+  function light(id, name) {
+    const status = room[name]?.status;
+    text(id, status === 'on' ? 'On' : status === 'off' ? 'Off' : 'Unavailable');
+  }
+  light('ceiling', 'Lounge Ceiling');
+  light('desk', 'Lounge Desk');
+
+  const vinyl = ctx.data.vinyl?.entity?.attributes || {};
+  const audio = players['media_player.lounge_audio'];
+  const tv = players['media_player.lounge_media'];
+  const active = item => ['playing', 'paused', 'buffering', 'on'].includes(item?.state);
+  const clean = value => String(value || '').trim();
+  let headline = 'Nothing playing';
+  let detail = '';
+  if (room['Lounge Vinyl Audio Activity']?.status === 'on') {
+    headline = clean(vinyl.title) || 'Vinyl';
+    detail = [clean(vinyl.artist), clean(vinyl.album)].filter(Boolean).join(' · ') || 'Turntable';
+  } else {
+    const selected = active(audio) ? [audio, 'Lounge audio'] : active(tv) ? [tv, 'Lounge TV'] : null;
+    if (selected) {
+      const [player, label] = selected;
+      const attrs = player.attributes || {};
+      headline = clean(attrs.media_title) || clean(attrs.source) || label;
+      detail = [headline !== label ? label : '', clean(attrs.media_artist),
+        player.state === 'paused' ? 'Paused' : player.state === 'buffering' ? 'Buffering' : ''].filter(Boolean).join(' · ');
+    } else if ((!audio || ['unavailable','unknown'].includes(audio.state)) && (!tv || ['unavailable','unknown'].includes(tv.state))) {
+      headline = 'Media unavailable';
+    }
+  }
+  text('media-title', headline);
+  text('media-detail', detail);
+  document.getElementById('recording').hidden = room['Lounge Vinyl Recording']?.status !== 'on';
+}
+const samplePicker = document.getElementById('sample');
+samplePicker.addEventListener('change', () => renderSample(samplePicker.value));
+renderSample(samplePicker.value);
+</script>
+</body>
+</html>

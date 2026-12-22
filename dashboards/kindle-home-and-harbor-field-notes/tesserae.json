@@ -1,0 +1,141 @@
+{
+  "name": "Home & Harbor \u00b7 Field Notes",
+  "canvas": {
+    "w": 1860,
+    "h": 2480,
+    "theme": "light",
+    "style": "standard",
+    "font": "",
+    "bg": ""
+  },
+  "element": {
+    "kind": "code",
+    "x": 0,
+    "y": 0,
+    "w": 1860,
+    "h": 2480,
+    "autolibs": true,
+    "html": "layout.html",
+    "css": "styles.css",
+    "js": "dashboard.js",
+    "sources": [
+      {
+        "headers": {},
+        "key": "ha_service",
+        "name": "house",
+        "options": {
+          "domain": "alarm_control_panel,cover,climate,weather",
+          "scope": "states"
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "ha_service",
+        "name": "lights",
+        "options": {
+          "domain": "light",
+          "scope": "states"
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "ha_entities",
+        "name": "details",
+        "options": {
+          "entities": [
+            "binary_sensor.security_devices_offline"
+          ]
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "ha_service",
+        "name": "health",
+        "options": {
+          "entity_id": "binary_sensor.house_device_health_issue",
+          "scope": "entity"
+        },
+        "url": ""
+      },
+      {
+        "headers": {},
+        "key": "rest_service",
+        "name": "vessels",
+        "options": {
+          "headers": "{\"Accept\":\"application/json\",\"User-Agent\":\"HomeAndHarbor/1.0 (+https://docs.tesserae.ink/)\"}",
+          "url": "https://ais.openwaters.io/v1/vessels?bbox=47.645%2C-122.451%2C47.708%2C-122.350&kind=vessel&max_age=30m"
+        },
+        "url": ""
+      }
+    ],
+    "options": {
+      "font_family": "courier-prime",
+      "map_view": "locks"
+    },
+    "id": "c1e10e72"
+  },
+  "inputs": [
+    {
+      "name": "font_family",
+      "label": "Typeface",
+      "type": "select",
+      "default": "courier-prime",
+      "choices": [
+        {
+          "value": "courier-prime",
+          "label": "Courier Prime"
+        },
+        {
+          "value": "cousine",
+          "label": "Cousine"
+        },
+        {
+          "value": "special-elite",
+          "label": "Special Elite"
+        },
+        {
+          "value": "cutive-mono",
+          "label": "Cutive Mono"
+        },
+        {
+          "value": "ibm-plex-mono",
+          "label": "IBM Plex Mono"
+        },
+        {
+          "value": "goudy-bookletter-1911",
+          "label": "Goudy Bookletter 1911"
+        },
+        {
+          "value": "im-fell-great-primer",
+          "label": "IM Fell Great Primer"
+        }
+      ],
+      "help": "Typeface for the dashboard text and the chart labels.",
+      "targets": [
+        {
+          "el": "c1e10e72",
+          "slot": "options",
+          "key": "font_family"
+        }
+      ]
+    },
+    {
+      "name": "map_view",
+      "label": "Map View",
+      "type": "select",
+      "default": "locks",
+      "choices": [
+        { "value": "locks", "label": "Locks close-up" },
+        { "value": "wide", "label": "Wide chart" }
+      ],
+      "help": "Choose the Locks close-up or the original wide chart.",
+      "targets": [{ "el": "c1e10e72", "slot": "options", "key": "map_view" }]
+    }
+  ],
+  "preview": {
+    "fonts_url": "https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Cousine:ital,wght@0,400;0,700;1,400;1,700&family=Cutive+Mono&family=Goudy+Bookletter+1911&family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400;1,700&family=IM+Fell+Great+Primer:ital@0;1&family=Special+Elite&display=swap"
+  }
+}
