@@ -1,19 +1,24 @@
 <main class="landscape">
   <aside class="home" aria-label="Home Assistant dashboard">
-    <header class="home-head"><h1>At Home</h1><p id="date"></p></header>
+    <header class="home-head"><h1 class="home-only">At Home</h1><p class="home-only" id="full-date"></p><h1 class="field-only"><span id="weekday"></span><span id="date"></span></h1></header>
     <section class="climate" aria-label="Weather and climate">
-      <div><h2>Outside</h2><strong class="reading" id="outside"></strong><p id="weather"></p></div>
-      <div><h2>Inside</h2><strong class="reading" id="inside"></strong><p id="climate"></p></div>
+      <div><h2>Outside</h2><strong class="reading" id="outside"></strong><p class="home-only" id="weather"></p></div>
+      <div><h2>Inside</h2><strong class="reading" id="inside"></strong><p class="home-only" id="climate"></p></div>
     </section>
     <section class="section"><header><h2>Room lights</h2><span id="lit-count"></span></header><div class="grid room-grid" id="rooms"></div></section>
     <section class="section security"><header><h2>Security</h2><span id="armed"></span></header><div class="grid" id="alarms"></div><p class="notice" id="security-note"></p></section>
-    <section class="section"><header><h2>Now playing</h2><span id="listening-status"></span></header><p class="vinyl" id="vinyl" hidden></p><div class="grid" id="players"></div></section>
+    <section class="section home-only"><header><h2>Now playing</h2><span id="listening-status"></span></header><p class="vinyl" id="vinyl" hidden></p><div class="grid" id="players"></div></section>
     <footer class="home-footer"><span id="health"></span><span id="updated"></span></footer>
   </aside>
   <section class="survey" aria-label="Ballard shoreline chart">
-    <header class="cartouche"><h2>Ballard &amp; the Locks</h2><p>Puget Sound · Shilshole Bay · Salmon Bay</p></header>
+    <header class="cartouche home-only"><h2>Ballard &amp; the Locks</h2><p>Puget Sound · Shilshole Bay · Salmon Bay</p></header>
     <figure class="chart-frame"><canvas id="chart" width="1400" height="1210" role="img" aria-label="North-up map of western Seattle, with recent AIS vessel position markers"></canvas></figure>
-    <div class="legend"><span class="legend-key"><canvas id="legend-underway" width="52" height="34" aria-hidden="true"></canvas>Underway</span><span class="legend-key"><canvas id="legend-other" width="52" height="34" aria-hidden="true"></canvas>Other vessels</span><strong id="map-status">Loading vessel reports</strong></div>
+    <div class="legend">
+      <span class="legend-key"><canvas id="legend-parks" width="52" height="34" aria-hidden="true"></canvas>Parkland</span>
+      <span class="legend-key"><canvas id="legend-underway" width="52" height="34" aria-hidden="true"></canvas>Underway</span>
+      <span class="legend-key home-only"><canvas id="legend-other" width="52" height="34" aria-hidden="true"></canvas>Other vessels</span>
+      <strong id="map-status">Loading vessel reports</strong>
+    </div>
     <footer class="map-footer"><div><span>Chart data · City of Seattle</span><span id="ais-credit"></span></div><span>Not for navigation</span></footer>
   </section>
 </main>
