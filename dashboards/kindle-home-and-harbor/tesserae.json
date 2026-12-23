@@ -96,6 +96,117 @@
         },
         "url": ""
       }
-    ]
+    ],
+    "id": "de7752a6",
+    "options": {
+      "layout": "home",
+      "font_family": "preset",
+      "map_view": "preset"
+    }
+  },
+  "inputs": [
+    {
+      "name": "layout",
+      "label": "Layout",
+      "type": "select",
+      "default": "home",
+      "choices": [
+        {
+          "value": "home",
+          "label": "Home & Harbor"
+        },
+        {
+          "value": "field-notes",
+          "label": "Field Notes"
+        }
+      ],
+      "help": "Choose more room for home details or a larger chart.",
+      "targets": [
+        {
+          "el": "de7752a6",
+          "slot": "options",
+          "key": "layout"
+        }
+      ]
+    },
+    {
+      "name": "font_family",
+      "label": "Typeface",
+      "type": "select",
+      "default": "preset",
+      "choices": [
+        {
+          "value": "preset",
+          "label": "Layout default"
+        },
+        {
+          "value": "courier-prime",
+          "label": "Courier Prime"
+        },
+        {
+          "value": "cousine",
+          "label": "Cousine"
+        },
+        {
+          "value": "special-elite",
+          "label": "Special Elite"
+        },
+        {
+          "value": "cutive-mono",
+          "label": "Cutive Mono"
+        },
+        {
+          "value": "ibm-plex-mono",
+          "label": "IBM Plex Mono"
+        },
+        {
+          "value": "goudy-bookletter-1911",
+          "label": "Goudy Bookletter 1911"
+        },
+        {
+          "value": "im-fell-great-primer",
+          "label": "IM Fell Great Primer"
+        }
+      ],
+      "help": "The layout default uses IBM Plex Mono and Georgia for Home & Harbor, or Courier Prime for Field Notes.",
+      "targets": [
+        {
+          "el": "de7752a6",
+          "slot": "options",
+          "key": "font_family"
+        }
+      ]
+    },
+    {
+      "name": "map_view",
+      "label": "Map View",
+      "type": "select",
+      "default": "preset",
+      "choices": [
+        {
+          "value": "preset",
+          "label": "Layout default"
+        },
+        {
+          "value": "locks",
+          "label": "Locks close-up"
+        },
+        {
+          "value": "wide",
+          "label": "Wide chart"
+        }
+      ],
+      "help": "The layout default uses the wide chart for Home & Harbor, or the Locks close-up for Field Notes.",
+      "targets": [
+        {
+          "el": "de7752a6",
+          "slot": "options",
+          "key": "map_view"
+        }
+      ]
+    }
+  ],
+  "preview": {
+    "fonts_url": "https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Cousine:ital,wght@0,400;0,700;1,400;1,700&family=Cutive+Mono&family=Goudy+Bookletter+1911&family=IBM+Plex+Mono:ital,wght@0,400;0,700;1,400;1,700&family=IM+Fell+Great+Primer:ital@0;1&family=Special+Elite&display=swap"
   }
 }

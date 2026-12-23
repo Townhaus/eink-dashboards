@@ -32,6 +32,7 @@ def sample_data():
                         "seen": datetime.now(timezone.utc).isoformat()}}
         for name, lon, lat, speed, course in [
             ("Sample tug", -122.435, 47.673, 6, 145),
+            ("Sample ferry", -122.408, 47.667, 4, 90),
             ("Sample moored vessel", -122.392, 47.663, 0, 0),
         ]
     ]
@@ -105,12 +106,14 @@ def source_version(directory, live):
     return f"{edited}-{int(time.time()) // REFRESH_SECONDS if live else 0}"
 
 
-def preview_selections(manifest, query):
+def preview_selections(manifest, query, layout_default=None):
     for field in manifest.get("inputs", []):
         choices = field.get("choices", [])
         if field["type"] != "select" or not choices:
             continue
         default = manifest["element"].get("options", {}).get(field["name"], field.get("default", ""))
+        if field["name"] == "layout" and layout_default:
+            default = layout_default
         requested = query.get(field["name"], [default])[0]
         selected = requested if any(choice["value"] == requested for choice in choices) else default
         yield field, selected
@@ -165,8 +168,14 @@ def main():
     parser.add_argument("--live", action="store_true", help="Read configured sources through Tesserae")
     parser.add_argument("--port", type=int, default=8766)
     parser.add_argument("--dashboard", default=HERE.name, help="Dashboard folder under dashboards/")
+    parser.add_argument("--layout", choices=("home", "field-notes"), help="Initial layout preset")
     args = parser.parse_args()
-    directory = (HERE.parent / args.dashboard).resolve()
+    dashboard = args.dashboard
+    layout_default = args.layout
+    if dashboard == HERE.name + "-field-notes":
+        dashboard = HERE.name
+        layout_default = layout_default or "field-notes"
+    directory = (HERE.parent / dashboard).resolve()
     if directory.parent != HERE.parent or not all((directory / file).is_file() for file in FILES):
         parser.error("Select a dashboard folder with the required source files.")
     connection = live_connection() if args.live else None
@@ -184,7 +193,7 @@ def main():
                 manifest = json.loads((directory / "tesserae.json").read_text())
                 mode = "Live Tesserae data" if connection else "Sample data"
                 controls = []
-                for field, selected in preview_selections(manifest, parse_qs(url.query)):
+                for field, selected in preview_selections(manifest, parse_qs(url.query), layout_default):
                     options = "".join(
                         f'<option value="{escape(item["value"])}"'
                         + (" selected" if item["value"] == selected else "")
@@ -205,7 +214,7 @@ def main():
                 sources = json.dumps(element["sources"])
                 data = live_snapshot(*connection, sources, int(time.time()) // REFRESH_SECONDS) if connection else sample_data()
                 options = dict(element.get("options", {}))
-                options.update({field["name"]: selected for field, selected in preview_selections(manifest, parse_qs(url.query))})
+                options.update({field["name"]: selected for field, selected in preview_selections(manifest, parse_qs(url.query), layout_default)})
                 payload = json.dumps({"data": data, "options": options}).replace("<", "\\u003c")
                 fonts_url = manifest.get("preview", {}).get("fonts_url", "")
                 fonts = ""
